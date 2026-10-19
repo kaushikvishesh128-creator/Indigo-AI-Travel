@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IndiGo AI Travel - Smart Itinerary Planner</title>
+    
+    <!-- Google Fonts & Font Awesome Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Marked.js for rendering beautiful AI Markdown -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+
+    <style>
+        :root {
+            --primary: #001b94;
+            --primary-dark: #001268;
+            --secondary: #ff4f17;
+            --secondary-hover: #e03e0a;
+            --accent: #008cff;
+            --bg-light: #f2f5fa;
+            --card-bg: #ffffff;
+            --text-main: #1a202c;
+            --text-muted: #64748b;
+            --border: #e2e8f0;
+            --radius-lg: 16px;
+            --radius-md: 10px;
+            --shadow: 0 10px 30px rgba(0, 27, 148, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Top Navigation */
+        .navbar {
+            background: #ffffff;
+            border-bottom: 1px solid var(--border);
+            padding: 14px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: var(--primary);
+        }
+
+        .brand-logo i {
+            font-size: 26px;
+            color: var(--secondary);
+            transform: rotate(-15deg);
+        }
+
+        .brand-logo h1 {
+            font-size: 20px;
+            font-weight: 800;
+        }
+
+        .brand-logo span {
+            color: var(--secondary);
+        }
+
+        .lang-select-wrapper select {
+            appearance: none;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            padding: 8px 30px 8px 14px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            cursor: pointer;
+            outline: none;
+        }
+
+        /* Hero Banner */
+        .hero-banner {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+            color: white;
+            padding: 40px 5% 70px 5%;
+            text-align: center;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 14px;
+            text-transform: uppercase;
+        }
+
+        .hero-banner h2 {
+            font-size: clamp(24px, 4vw, 36px);
+            font-weight: 800;
+            margin-bottom: 10px;
+        }
+
+        .hero-banner p {
+            font-size: clamp(14px, 2vw, 16px);
+            color: rgba(255, 255, 255, 0.85);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Container */
+        .main-container {
+            max-width: 1100px;
+            width: 92%;
+            margin: -40px auto 40px auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* 13 Features Quick-Pills Carousel */
+        .features-carousel-card {
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+        }
+
+        .features-header {
+            font-size: 13px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .feature-pills-row {
+            display: flex;
+            gap: 10px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+        }
+
+        .feature-pill {
+            flex-shrink: 0;
+            padding: 8px 16px;
+            background: #f8fafc;
+            border: 1px solid var(--border);
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.2s ease;
+        }
+
+        .feature-pill:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: #f0f4ff;
+        }
+
+        .feature-pill.active {
+            background: var(--primary);
+            color: white;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(0, 27, 148, 0.25);
+        }
+
+        /* Search Form Card */
+        .search-card {
+            background: var(--card-bg);
+            border-radius: var(--radius-lg);
+            box-shadow: var(--shadow);
+            border: 1px solid var(--border);
+            padding: 28px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1.2fr 1fr 1fr;
+            gap: 14px;
+            margin-bottom: 20px;
+        }
+
+        .input-box {
+            background: #f8fafc;
+            border: 1.5px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 12px 14px;
+            transition: all 0.2s;
+        }
+
+        .input-box:focus-within {
+            border-color: var(--primary);
+            background: white;
+            box-shadow: 0 0 0 3px rgba(0, 27, 148, 0.08);
+        }
+
+        .input-box label {
+            display: block;
+            font-size: 11px;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            margin-bottom: 4px;
+        }
+
+        .input-box input, 
+        .input-box select {
+            width: 100%;
+            border: none;
+            background: transparent;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* Popular Destination Tags */
+        .popular-tags {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 24px;
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .tag-btn {
+            background: #f1f5f9;
+            border: none;
+            padding: 4px 10px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tag-btn:hover {
+            background: #e2e8f0;
+            color: var(--primary);
+        }
+
+        /* Submit Button */
+        .btn-submit {
+            width: 100%;
+            background: linear-gradient(90deg, var(--secondary) 0%, #ff6b3d 100%);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: var(--radius-md);
+            font-size: 17px;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 8px 24px rgba(255, 79, 23, 0.35);
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(255, 79, 23, 0.45);
+        }
+
+        .btn-submit:disabled {
+            background: #94a3b8;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* Loader */
+        .loader-card {
+            display: none;
+            background: white;
+            border-radius: var(--radius-lg);
+            padding: 50px 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+            margin-top: 24px;
+            border: 1px solid var(--border);
+        }
+
+        .flight-spinner {
+            font-size: 40px;
+            color: var(--secondary);
+            animation: bounceFlight 1.5s infinite ease-in-out;
+            margin-bottom: 16px;
+        }
+
+        @keyframes bounceFlight {
+            0%, 100% { transform: translateY(0) rotate(-15deg); }
+            50% { transform: translateY(-12px) rotate(-10deg); }
+        }
+
+        /* Error Card */
+        .error-card {
+            display: none;
+            background: #fef2f2;
+            border-left: 4px solid #ef4444;
+            padding: 16px 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+            font-size: 14px;
+            color: #b91c1c;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        /* Result Presentation */
+        .result-wrapper {
+            display: none;
+            margin-top: 30px;
+        }
+
+        .result-hero-image-box {
+            position: relative;
+            border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+            overflow: hidden;
+            height: 350px;
+            background: #000;
+        }
+
+        .result-hero-image-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            opacity: 0.9;
+        }
+
+        .result-image-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            padding: 24px 30px;
+            background: linear-gradient(to top, rgba(0,0,0,0.85) 0%, transparent 100%);
+            color: white;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            flex-wrap: wrap;
+            gap: 16px;
+        }
+
+        .overlay-info h3 {
+            font-size: 28px;
+            font-weight: 800;
+        }
+
+        .overlay-info p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 8px;
+        }
+
+        .tool-btn {
+            background: rgba(255,255,255,0.25);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(255,255,255,0.4);
+            color: white;
+            padding: 8px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .tool-btn:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        .result-content-body {
+            background: white;
+            padding: 35px;
+            border-radius: 0 0 var(--radius-lg) var(--radius-lg);
+            border: 1px solid var(--border);
+            border-top: none;
+            box-shadow: var(--shadow);
+            line-height: 1.8;
+            font-size: 15px;
+            color: #334155;
+        }
+
+        /* Markdown Table and Text Styling */
+        .result-content-body h1, 
+        .result-content-body h2, 
+        .result-content-body h3 {
+            color: var(--primary);
+            margin: 24px 0 12px 0;
+            font-weight: 700;
+        }
+
+        .result-content-body h1 { font-size: 22px; border-bottom: 2px solid #e2e8f0; padding-bottom: 8px; }
+        .result-content-body h2 { font-size: 18px; color: var(--secondary); margin-top: 28px; }
+        
+        .result-content-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 14px;
+        }
+
+        .result-content-body th, 
+        .result-content-body td {
+            border: 1px solid var(--border);
+            padding: 12px 16px;
+            text-align: left;
+        }
+
+        .result-content-body th {
+            background: #f1f5f9;
+            color: var(--primary);
+            font-weight: 700;
+        }
+
+        /* Responsive */
+        @media (max-width: 992px) {
+            .form-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            .result-hero-image-box {
+                height: 220px;
+            }
+            .overlay-info h3 {
+                font-size: 22px;
+            }
+            .result-content-body {
+                padding: 20px 16px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Header Navbar -->
+    <header class="navbar">
+        <a href="#" class="brand-logo">
+            <i class="fa-solid fa-plane-departure"></i>
+            <h1>IndiGo <span>AI Travel</span></h1>
+        </a>
+
+        <div class="lang-select-wrapper">
+            <select id="languageSelect">
+                <option value="English">English</option>
+                <option value="Hindi">हिंदी (Hindi)</option>
+                <option value="Spanish">Español (Spanish)</option>
+                <option value="French">Français (French)</option>
+                <option value="German">Deutsch (German)</option>
+                <option value="Gujarati">ગુજરાતી (Gujarati)</option>
+                <option value="Marathi">मराठी (Marathi)</option>
+            </select>
+        </div>
+    </header>
+
+    <!-- Hero Banner -->
+    <section class="hero-banner">
+        <div class="hero-badge">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Powered by Gemini 3.8 Flash
+        </div>
+        <h2>Where Do You Want to Travel?</h2>
+        <p>Instant personalized itineraries, exact group budgeting, hotels, and food spots tailored for you.</p>
+    </section>
+
+    <!-- Main Container -->
+    <main class="main-container">
+
+        <!-- 13 Features Quick-Pill Explorer -->
+        <div class="features-carousel-card">
+            <div class="features-header">
+                <span><i class="fa-solid fa-layer-group"></i> Choose a Specific Feature (or All 13):</span>
+                <span style="font-size: 11px; text-transform: none; color: var(--accent);"><i class="fa-solid fa-hand-pointer"></i> Click any feature</span>
+            </div>
+            <div class="feature-pills-row" id="featurePillsContainer">
+                <button type="button" class="feature-pill active" data-feature="Complete 13-in-1 Master Travel Plan">
+                    <i class="fa-solid fa-star"></i> All 13 Features (Full Plan)
+                </button>
+                <button type="button" class="feature-pill" data-feature="Estimated Budget Breakdown & Expenses">
+                    <i class="fa-solid fa-wallet"></i> Budget Breakdown
+                </button>
+                <button type="button" class="feature-pill" data-feature="Day-by-Day Detailed Itinerary">
+                    <i class="fa-solid fa-calendar-day"></i> Day-by-Day Itinerary
+                </button>
+                <button type="button" class="feature-pill" data-feature="Hotel & Accommodation Options (Budget & Luxury)">
+                    <i class="fa-solid fa-hotel"></i> Hotels & Stays
+                </button>
+                <button type="button" class="feature-pill" data-feature="Famous Local Food & Street Cuisine Guide">
+                    <i class="fa-solid fa-utensils"></i> Food & Dining
+                </button>
+                <button type="button" class="feature-pill" data-feature="Shopping Guide & Local Markets">
+                    <i class="fa-solid fa-bag-shopping"></i> Shopping Guide
+                </button>
+                <button type="button" class="feature-pill" data-feature="Local Transport & Commute Guide">
+                    <i class="fa-solid fa-bus-simple"></i> Local Transport
+                </button>
+                <button type="button" class="feature-pill" data-feature="Hidden Gems & Offbeat Places">
+                    <i class="fa-solid fa-gem"></i> Hidden Gems
+                </button>
+                <button type="button" class="feature-pill" data-feature="Weather, Best Time to Visit & Packing List">
+                    <i class="fa-solid fa-cloud-sun"></i> Weather & Seasons
+                </button>
+                <button type="button" class="feature-pill" data-feature="Best Photography & Instagrammable Spots">
+                    <i class="fa-solid fa-camera-retro"></i> Photo Spots
+                </button>
+            </div>
+        </div>
+
+        <!-- Planning Form Card -->
+        <div class="search-card">
+            <form id="travelForm" onsubmit="event.preventDefault(); handleFormSubmit();">
+                <div class="form-grid">
+                    
+                    <!-- Destination -->
+                    <div class="input-box">
+                        <label for="destinationInput"><i class="fa-solid fa-location-dot"></i> Destination</label>
+                        <input type="text" id="destinationInput" placeholder="e.g. Goa, Jaipur, Dubai, Manali" required autocomplete="off">
+                    </div>
+
+                    <!-- Duration (Up to 14 days / 2 weeks) -->
+                    <div class="input-box">
+                        <label for="daysInput"><i class="fa-regular fa-calendar-days"></i> Duration</label>
+                        <select id="daysInput">
+                            <option value="1">1 Day</option>
+                            <option value="2">2 Days</option>
+                            <option value="3" selected>3 Days</option>
+                            <option value="4">4 Days</option>
+                            <option value="5">5 Days</option>
+                            <option value="7">7 Days (1 Week)</option>
+                            <option value="10">10 Days</option>
+                            <option value="14">14 Days (2 Weeks)</option>
+                        </select>
+                    </div>
+
+                    <!-- Budget Tier (Low Budget, Moderate, Luxury) -->
+                    <div class="input-box">
+                        <label for="budgetInput"><i class="fa-solid fa-coins"></i> Budget Tier</label>
+                        <select id="budgetInput">
+                            <option value="Low Budget (Pocket-Friendly & Hostels)">🎒 Low Budget</option>
+                            <option value="Moderate (Comfortable 3-Star & Cabs)" selected>🧳 Moderate</option>
+                            <option value="Luxury (5-Star Resorts & VIP)">👑 Luxury</option>
+                        </select>
+                    </div>
+
+                    <!-- Travelling Group -->
+                    <div class="input-box">
+                        <label for="travelGroup"><i class="fa-solid fa-user-group"></i> Travelling With</label>
+                        <select id="travelGroup" onchange="updateGroupSizeOptions()">
+                            <option value="Solo Traveler">Solo</option>
+                            <option value="Couple / Romantic">Couple</option>
+                            <option value="Family with Kids" selected>Family</option>
+                            <option value="Group of Friends">Friends</option>
+                        </select>
+                    </div>
+
+                    <!-- Dynamic Group Size / Headcount Selector -->
+                    <div class="input-box" id="groupSizeBox">
+                        <label for="groupSizeInput" id="groupSizeLabel"><i class="fa-solid fa-users"></i> Family Size</label>
+                        <select id="groupSizeInput">
+                            <option value="3">3 Members</option>
+                            <option value="4" selected>4 Members</option>
+                            <option value="5">5 Members</option>
+                            <option value="6">6 Members</option>
+                            <option value="8">8+ Members (Joint Family)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Popular Destination Tags -->
+                <div class="popular-tags">
+                    <span style="font-weight: 700;"><i class="fa-solid fa-fire text-secondary"></i> Popular:</span>
+                    <button type="button" class="tag-btn" onclick="selectTag('Goa')">Goa</button>
+                    <button type="button" class="tag-btn" onclick="selectTag('Manali')">Manali</button>
+                    <button type="button" class="tag-btn" onclick="selectTag('Jaipur')">Jaipur</button>
+                    <button type="button" class="tag-btn" onclick="selectTag('Dubai')">Dubai</button>
+                    <button type="button" class="tag-btn" onclick="selectTag('Delhi')">Delhi</button>
+                    <button type="button" class="tag-btn" onclick="selectTag('Hyderabad')">Hyderabad</button>
+                </div>
+
+                <!-- Submit CTA -->
+                <button type="submit" class="btn-submit" id="submitBtn">
+                    <i class="fa-solid fa-sparkles"></i> Generate AI Itinerary & Budget
+                </button>
+            </form>
+
+            <!-- Error Box -->
+            <div class="error-card" id="errorCard" style="display: none;">
+                <i class="fa-solid fa-circle-exclamation" style="font-size: 20px;"></i>
+                <div id="errorMessage">An error occurred while generating the plan.</div>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div class="loader-card" id="loaderCard">
+            <i class="fa-solid fa-plane flight-spinner"></i>
+            <h3>Crafting Your Custom Travel Plan...</h3>
+            <p id="loadingFact">Calculating per-person budget, hotel rates, and secret local spots.</p>
+        </div>
+
+        <!-- Result Presentation -->
+        <div class="result-wrapper" id="resultWrapper">
+            <div class="result-hero-image-box">
+                <img id="destinationHeroImg" src="" alt="Destination Image">
+                <div class="result-image-overlay">
+                    <div class="overlay-info">
+                        <h3 id="resultTitle">Travel Plan</h3>
+                        <p id="resultSubtitle">Details</p>
+                    </div>
+                    <div class="action-btns">
+                        <button class="tool-btn" onclick="copyPlan()"><i class="fa-regular fa-copy"></i> Copy</button>
+                        <button class="tool-btn" onclick="window.print()"><i class="fa-solid fa-print"></i> Print/PDF</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Formatted Markdown Content -->
+            <div class="result-content-body" id="planContent"></div>
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer>
+        <p>© 2026 IndiGo AI Travel Planner • Powered by Gemini 3.8 Flash</p>
+    </footer>
+
+    <!-- Frontend Script -->
+    <script>
+        let selectedFeature = "Complete 13-in-1 Master Travel Plan";
+
+        // Dynamic Group Size Logic
+        function updateGroupSizeOptions() {
+            const travelGroup = document.getElementById('travelGroup').value;
+            const groupSizeInput = document.getElementById('groupSizeInput');
+            const groupSizeLabel = document.getElementById('groupSizeLabel');
+            const groupSizeBox = document.getElementById('groupSizeBox');
+
+            groupSizeInput.innerHTML = '';
+
+            if (travelGroup === 'Solo Traveler') {
+                groupSizeLabel.innerHTML = '<i class="fa-solid fa-user"></i> Travelers';
+                groupSizeInput.innerHTML = '<option value="1">1 Person (Solo)</option>';
+                groupSizeBox.style.opacity = '0.7';
+            } 
+            else if (travelGroup === 'Couple / Romantic') {
+                groupSizeLabel.innerHTML = '<i class="fa-solid fa-user-group"></i> Travelers';
+                groupSizeInput.innerHTML = '<option value="2">2 Persons (Couple)</option>';
+                groupSizeBox.style.opacity = '0.7';
+            } 
+            else if (travelGroup === 'Family with Kids') {
+                groupSizeLabel.innerHTML = '<i class="fa-solid fa-users"></i> Family Size';
+                groupSizeInput.innerHTML = `
+                    <option value="3">3 Members</option>
+                    <option value="4" selected>4 Members</option>
+                    <option value="5">5 Members</option>
+                    <option value="6">6 Members</option>
+                    <option value="8">8+ Members (Big Family)</option>
+                `;
+                groupSizeBox.style.opacity = '1';
+            } 
+            else if (travelGroup === 'Group of Friends') {
+                groupSizeLabel.innerHTML = '<i class="fa-solid fa-people-group"></i> Friends Count';
+                groupSizeInput.innerHTML = `
+                    <option value="2">2 Friends</option>
+                    <option value="3">3 Friends</option>
+                    <option value="4" selected>4 Friends</option>
+                    <option value="5">5 Friends</option>
+                    <option value="6">6 Friends</option>
+                    <option value="8">8 Friends</option>
+                    <option value="10">10+ Friends (Squad)</option>
+                `;
+                groupSizeBox.style.opacity = '1';
+            }
+        }
+
+        // Initialize on page load
+        updateGroupSizeOptions();
+
+        // Feature Pill Click Handler
+        const pills = document.querySelectorAll('.feature-pill');
+        pills.forEach(pill => {
+            pill.addEventListener('click', () => {
+                pills.forEach(p => p.classList.remove('active'));
+                pill.classList.add('active');
+                selectedFeature = pill.getAttribute('data-feature');
+            });
+        });
+
+        function selectTag(city) {
+            document.getElementById('destinationInput').value = city;
+        }
+
+        // Form Submit
+        async function handleFormSubmit() {
+            const destination = document.getElementById('destinationInput').value.trim();
+            const days = document.getElementById('daysInput').value;
+            const budgetLevel = document.getElementById('budgetInput').value;
+            const travelGroup = document.getElementById('travelGroup').value;
+            const groupSize = document.getElementById('groupSizeInput').value;
+            const language = document.getElementById('languageSelect').value;
+
+            const submitBtn = document.getElementById('submitBtn');
+            const loaderCard = document.getElementById('loaderCard');
+            const resultWrapper = document.getElementById('resultWrapper');
+            const errorCard = document.getElementById('errorCard');
+            const planContent = document.getElementById('planContent');
+            const destinationHeroImg = document.getElementById('destinationHeroImg');
+
+            errorCard.style.display = 'none';
+            resultWrapper.style.display = 'none';
+
+            if (!destination) {
+                showError("Please enter a destination name!");
+                return;
+            }
+
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Generating Plan & Budget...';
+            loaderCard.style.display = 'block';
+
+            try {
+                const response = await fetch('/api/generate-travel-plan', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        destination: destination,
+                        days: days,
+                        budgetLevel: budgetLevel,
+                        travelGroup: travelGroup,
+                        groupSize: groupSize,
+                        feature: selectedFeature,
+                        language: language
+                    })
+                });
+
+                const data = await response.json();
+
+                if (!data.success) {
+                    throw new Error(data.error || "Failed to receive itinerary.");
+                }
+
+                document.getElementById('resultTitle').innerText = `${destination} Travel Guide`;
+                document.getElementById('resultSubtitle').innerText = `${days} Days • ${groupSize} Travelers • ${budgetLevel}`;
+                destinationHeroImg.src = data.imageUrl;
+
+                // Render Markdown to HTML
+                planContent.innerHTML = marked.parse(data.travelPlan);
+                resultWrapper.style.display = 'block';
+                resultWrapper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                loaderCard.style.display = 'none';
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fa-solid fa-sparkles"></i> Generate AI Itinerary & Budget';
+            }
+        }
+
+        function showError(msg) {
+            const errorCard = document.getElementById('errorCard');
+            document.getElementById('errorMessage').innerText = msg;
+            errorCard.style.display = 'flex';
+        }
+
+        function copyPlan() {
+            const text = document.getElementById('planContent').innerText;
+            navigator.clipboard.writeText(text).then(() => {
+                alert("Itinerary copied to clipboard!");
+            });
+        }
+    </script>
+</body>
+</html>
