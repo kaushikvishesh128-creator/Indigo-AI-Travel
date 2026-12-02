@@ -207,23 +207,45 @@ app.post('/api/generate-travel-plan', async (req, res) => {
         );
 
         // 3. Call Gemini 3.8 Flash model
-        const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent?key=${API_KEY}`, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                contents: [{ parts: [{ text: promptText }] }]
-            })
-        });
+        const modelsToTry = [
+  'gemini-3.8-flash',
+  'gemini-2.5-flash',
+  'gemini-2.0-flash'
+];
 
-        const data = await response.json();
+let data = null;
+let lastErrorMessage = 'All models are currently busy.';
 
-        if (data.error) {
-            console.error("Google API Error:", data.error);
-            return res.status(500).json({ 
-                success: false, 
-                error: `Google API Error: ${data.error.message}` 
-            });
-        }
+for (const modelName of modelsToTry) {
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${API_KEY}`,
+    {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }]
+      })
+    }
+  );
+
+  const currentData = await response.json();
+
+  if (!currentData.error) {
+    data = currentData;
+    break;
+  }
+
+  lastErrorMessage = currentData.error.message || lastErrorMessage;
+  console.warn(`Model ${modelName} failed:`, lastErrorMessage);
+}
+
+if (!data) {
+  console.error('Google API Error:', lastErrorMessage);
+  return res.status(500).json({
+    success: false,
+    error: `Google API Error: ${lastErrorMessage}`
+  });
+}
 
         const travelPlan = data.candidates?.[0]?.content?.parts?.[0]?.text;
 
