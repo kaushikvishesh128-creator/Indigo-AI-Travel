@@ -208,8 +208,8 @@ app.post('/api/generate-travel-plan', async (req, res) => {
 
         // 3. Call Gemini 3.8 Flash model
         const modelsToTry = [
+  'gemini-1.5-flash',
   'gemini-3.8-flash',
-  'gemini-2.5-flash',
   'gemini-2.0-flash'
 ];
 
